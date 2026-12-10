@@ -92,21 +92,24 @@ def parse_ranges(handles_files_and_ranges):
 
     operations = []
     handle_pattern = re.compile('^[A-Z]=')
+    range_pattern = re.compile(
+        '([A-Z])?([0-9]+|end)(?:-([0-9]+|end))?([LRD]?)')
     for inputname in handles_files_and_ranges:
         handle_key = None
         handle_value = None
         if handle_pattern.match(inputname):
             handle_key,handle_value = inputname.split("=",2)
             HANDLES[handle_key] = handle_value
-        elif inputname.lower().endswith('.pdf'):
+        elif (inputname.lower().endswith('.pdf') or
+              (not range_pattern.fullmatch(inputname) and
+               os.path.isfile(inputname))):
             operations.append({"name": inputname,
                                "pdf": read_pdf(inputname),
                                "pages": []})
         else:
             handle_key = None
             handle_value = None
-            match = re.match('([A-Z])?([0-9]+|end)(?:-([0-9]+|end))?([LRD]?)',
-                                inputname)
+            match = range_pattern.match(inputname)
             if not match:
                 raise CommandError('Invalid range: {}'.format(inputname))
 
